@@ -14,7 +14,7 @@ jobs:
         run: |
           curl -sSL -o mihomo.gz https://github.com/MetaCubeX/mihomo/releases/download/v1.19.35/mihomo-linux-amd64-compatible-v1.19.35.gz
           echo "798912cbd19709af3851cfa774870c60750f6475d78dbf3379b56c68cd81ed6f  mihomo.gz" | sha256sum -c -
-          gunzip -f mihomo.gz && mv mihomo-linux-amd64-compatible-v1.19.35 mihomo && chmod +x mihomo
+          gunzip -cf mihomo.gz > mihomo && chmod +x mihomo
           ./mihomo -v
       - name: Build config
         run: |
