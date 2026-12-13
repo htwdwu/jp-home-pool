@@ -69,7 +69,7 @@ jobs:
               payload = b'GET / HTTP/1.0\r\nHost: example.com\r\n\r\n'
               head = bytes([0]) + u.bytes + bytes([0, 1, 0, 80, 2, len(host)]) + host
               try:
-                  async with websockets.connect('wss://jp-echo.htwdwu.workers.dev/', open_timeout=15) as ws:
+                  async with websockets.connect('wss://echo.websocket.org/', open_timeout=15) as ws:
                       await ws.send(head + payload)
                       data = b''
                       for _ in range(10):
