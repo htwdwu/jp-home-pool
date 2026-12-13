@@ -56,6 +56,34 @@ jobs:
           open('config.json', 'w').write(json.dumps(cfg, ensure_ascii=False))
           print('config built')
           PY
+      - name: Raw WS test
+        run: |
+          python3 -c "import os,hashlib; u=os.environ['JP_FRONT_UUID']; print('secret len', len(u), 'sha12', hashlib.sha256(u.encode()).hexdigest()[:12])"
+          pip install -q websockets
+          python3 - <<'PY'
+          import asyncio, os, uuid
+          import websockets
+          async def main():
+              u = uuid.UUID(os.environ['JP_FRONT_UUID'])
+              host = b'example.com'
+              payload = b'GET / HTTP/1.0\r\nHost: example.com\r\n\r\n'
+              head = bytes([0]) + u.bytes + bytes([0, 1, 0, 80, 2, len(host)]) + host
+              try:
+                  async with websockets.connect('wss://front.melunova.ccwu.cc/', open_timeout=15) as ws:
+                      await ws.send(head + payload)
+                      data = b''
+                      for _ in range(10):
+                          chunk = await asyncio.wait_for(ws.recv(), timeout=15)
+                          if isinstance(chunk, str):
+                              chunk = chunk.encode()
+                          data += chunk
+                          if b'Example Domain' in data or len(data) > 500:
+                              break
+                      print('RAW_WS_OK', data[:200])
+              except Exception as e:
+                  print('RAW_WS_FAIL', type(e).__name__, e)
+          asyncio.run(main())
+          PY
       - name: Run and test exit
         run: |
           ./mihomo -t -f config.json -d .
